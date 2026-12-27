@@ -1240,12 +1240,10 @@ kbd {
 .go button:hover {
   background: var(--soft2);
 }
-.go #play1 {
+/* dark only while its menu is open */
+body:has(#gdlg[open]) #play1 {
   background: var(--ink);
   color: #fff;
-}
-.go #play1:hover {
-  background: #2c343b;
 }
 .go i {
   font-style: normal;
