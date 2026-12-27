@@ -5,8 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ECEEF1">
 <meta name="description" content="Pick a country on the map and hear its national anthem.">
+<meta name="author" content="Aayush Chand">
 <title>Anthemle</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2314181C'/%3E%3Cpath d='M10 24V7l14 4.5L10 16' fill='%23E5503C' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="logo/icon.svg">
+<link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<!-- preview shown when the link is shared; change the address if you host your own copy -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Anthemle">
+<meta property="og:description" content="Hear the world’s national anthems on a map, then guess which country they belong to.">
+<meta property="og:url" content="https://aayushchand1.github.io/anthemle/">
+<meta property="og:image" content="https://aayushchand1.github.io/anthemle/logo/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Anthemle: Hear an anthem. Find the country.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap">
@@ -42,7 +54,7 @@
 <div class="app" id="app">
   <section class="side" id="side" aria-label="Countries">
     <div class="top">
-      <div class="brand"><h1>Anthemle</h1><div class="go"><button id="play1"><svg class="i"><use href="#i-game"/></svg><span><i>Guess </i>game</span></button><button id="passb"><svg class="i"><use href="#i-pass"/></svg><span>Passport</span> <b id="passn"></b></button></div><button class="icon" id="help" aria-label="Help and shortcuts" title="Help and shortcuts"><svg class="i"><use href="#i-help"/></svg></button></div>
+      <div class="brand"><h1><svg viewBox="0 0 100 100" aria-hidden="true"><g stroke-width="3" stroke-linejoin="round"><path fill="currentColor" stroke="currentColor" d="M7.50 47.00A42.5 42.5 0 0 1 22.00 15.03V78.97A42.5 42.5 0 0 1 7.50 47.00Z"/><path fill="currentColor" stroke="currentColor" d="M31.00 15.98A42.5 42.5 0 0 1 45.50 11.74V96.26A42.5 42.5 0 0 1 31.00 92.02Z"/><path fill="var(--red)" stroke="var(--red)" d="M54.50 2.74A42.5 42.5 0 0 1 69.00 6.98V83.02A42.5 42.5 0 0 1 54.50 87.26Z"/><path fill="currentColor" stroke="currentColor" d="M78.00 21.03A42.5 42.5 0 0 1 92.50 53.00V53.00A42.5 42.5 0 0 1 78.00 84.97Z"/></g></svg>Anthemle</h1><div class="go"><button id="play1"><svg class="i"><use href="#i-game"/></svg><span><i>Guess </i>game</span></button><button id="passb"><svg class="i"><use href="#i-pass"/></svg><span>Passport</span> <b id="passn"></b></button></div><button class="icon" id="help" aria-label="Help and shortcuts" title="Help and shortcuts"><svg class="i"><use href="#i-help"/></svg></button></div>
       <div class="find">
         <div class="field"><svg class="i"><use href="#i-search"/></svg>
           <input id="q" type="search" placeholder="Search countries, anthems" aria-label="Search country, capital or anthem" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="true" aria-controls="list" aria-autocomplete="list">
@@ -54,6 +66,7 @@
     <div class="mix"><p id="count" role="status"></p><select id="mix" aria-label="Playlist"></select></div>
     <ul id="list" role="listbox" aria-label="Countries"></ul>
     <div id="empty" hidden><p></p><button class="btn">Show all countries</button></div>
+    <p class="by">Tool by <a href="https://aayush-chand.com.np/" target="_blank" rel="noopener">Aayush Chand</a></p>
   </section>
 
   <main class="stage" id="stage">
@@ -134,8 +147,24 @@
   <p>Borders and population: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Borders show who controls an area and do not endorse any claim. Country facts: <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">world-countries</a> (ODbL). Flags: <a href="https://flagcdn.com/" target="_blank" rel="noopener">flagcdn</a>.</p>
   <p>Recordings: <a href="https://github.com/open-assets-hub/national-anthems" target="_blank" rel="noopener">Open Assets Hub</a> and <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>. Each country card links to its recording and licence.</p>
   <p>Anthem facts, national days and lyrics links: <a href="https://en.wikipedia.org/wiki/National_anthem" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA). Some national days move from year to year.</p>
+  <p class="by">Tool by <a href="https://aayush-chand.com.np/" target="_blank" rel="noopener">Aayush Chand</a></p>
 </dialog>
 
+<script>
+// If one of our own files is lost on a bad connection, reload once, then say so.
+addEventListener('error', (e) => {
+  if (e.target.tagName !== 'SCRIPT' || !e.target.src.startsWith(location.origin)) return;
+  let last = Date.now();
+  try {
+    last = +sessionStorage.getItem('aa-retry');
+    sessionStorage.setItem('aa-retry', Date.now());
+  } catch {}
+  if (Date.now() - last > 60000) return location.reload();
+  const t = document.getElementById('toast');
+  t.textContent = 'Part of the page did not load. Check your connection and reload.';
+  t.hidden = false;
+}, true);
+</script>
 <!-- Plain scripts that share one scope: the order matters. -->
 <script src="data/countries.js"></script>
 <script src="data/extras.js"></script>

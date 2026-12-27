@@ -1,9 +1,12 @@
 'use strict';
 /* ---------- map ---------- */
 const view = (() => {
-  const TINT = ['#8CC3A4', '#7DB897', '#9BCCB0', '#84BD9D', '#93C8AA', '#76B291', '#A3D1B7'],
-    NONE = '#C9CFD2',
-    HOVER = '#4F9674'; // close shades of one green, so neighbours differ without extra meaning
+  // the logo as a map: near-black land cut by white borders, the chosen country in red
+  const TINT = ['#2B333A', '#343D45', '#252C33', '#303840', '#3A444D', '#282F36', '#3F4A53'], // close shades, so neighbours differ without extra meaning
+    INK = '#14181C',
+    RED = '#D2351E',
+    NONE = '#B9C1C7',
+    HOVER = '#6B7780';
   const HOME = [15, 18],
     PLACES = {
       Africa: [18, 2, 0.75],
@@ -22,9 +25,13 @@ const view = (() => {
   const note = $('note'),
     tip = $('tip'),
     stage = $('stage');
+  const beat = document.querySelector('h1 svg').cloneNode(true); // the logo, moving while the map loads
+  beat.setAttribute('class', 'beat');
+  note.prepend(beat);
   const say = (t, retry) => {
     note.hidden = !t;
-    note.firstChild.textContent = t || '';
+    note.querySelector('p').textContent = t || '';
+    beat.toggleAttribute('hidden', !!retry);
     note.lastChild.hidden = !retry;
   };
   const script = (src) =>
@@ -144,7 +151,7 @@ const view = (() => {
     box.classList.add('sketch');
     for (const f of features) {
       const its = byKey.get(keyOf(f.properties)) === c,
-        p = land(f, its ? '#D2351E' : TINT[(f.properties.MAPCOLOR7 - 1) % 7]);
+        p = land(f, its ? RED : TINT[(f.properties.MAPCOLOR7 - 1) % 7]);
       if (p) its ? mine.push(p) : box.append(p);
     }
     box.append(...mine);
@@ -184,7 +191,14 @@ const view = (() => {
           type: 'Feature',
           id,
           geometry: { type: 'Point', coordinates: at },
-          properties: { name: c.name, audio: !!c.src, tiny: size < 1.2, rank: p.LABELRANK, min: p.MIN_LABEL },
+          properties: {
+            name: c.name,
+            audio: !!c.src,
+            tiny: size < 1.2,
+            roomy: size >= 6,
+            rank: p.LABELRANK,
+            min: p.MIN_LABEL,
+          },
         });
       }
       return {
@@ -213,7 +227,7 @@ const view = (() => {
         version: 8,
         projection: { type: globe ? 'globe' : 'mercator' },
         sources: {},
-        layers: [{ id: 'sea', type: 'background', paint: { 'background-color': '#CFE2ED' } }],
+        layers: [{ id: 'sea', type: 'background', paint: { 'background-color': '#E1E6E9' } }],
       },
     });
     map.touchZoomRotate.disableRotation();
@@ -231,6 +245,7 @@ const view = (() => {
       ['match', ['get', 'tint'], ...TINT.flatMap((t, i) => (i < 6 ? [i + 1, t] : [])), TINT[6]],
       NONE,
     ];
+    const onDark = (yes, no) => ['case', ['all', ['get', 'audio'], ['get', 'roomy']], yes, no];
     map.addLayer({
       id: 'land',
       type: 'fill',
@@ -238,8 +253,8 @@ const view = (() => {
       paint: {
         'fill-color': st(
           'on',
-          '#D2351E',
-          st('miss', '#E9A23B', st('hover', ['case', ['get', 'audio'], HOVER, '#AEB6BA'], base)),
+          RED,
+          st('miss', '#E9A23B', st('hover', ['case', ['get', 'audio'], HOVER, '#9BA5AC'], base)),
         ),
       },
     });
@@ -248,7 +263,7 @@ const view = (() => {
       type: 'line',
       source: 'land',
       paint: {
-        'line-color': st('on', '#7E1B0E', '#FFFFFF'),
+        'line-color': st('on', '#FFFFFF', '#FFFFFF'),
         'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 6, 1.8],
       },
     });
@@ -272,10 +287,10 @@ const view = (() => {
         ],
         'circle-color': st(
           'on',
-          '#D2351E',
-          st('miss', '#E9A23B', st('hover', HOVER, ['case', ['get', 'audio'], '#8CC3A4', NONE])),
+          RED,
+          st('miss', '#E9A23B', st('hover', HOVER, ['case', ['get', 'audio'], TINT[0], NONE])),
         ),
-        'circle-stroke-color': '#2F6B50',
+        'circle-stroke-color': ['case', ['get', 'audio'], '#FFFFFF', '#77828A'],
         'circle-stroke-width': 1,
       },
     });
@@ -293,7 +308,12 @@ const view = (() => {
         'text-offset': ['case', ['get', 'tiny'], ['literal', [0, 1]], ['literal', [0, 0]]],
         'text-padding': 4,
       },
-      paint: { 'text-color': '#14181C', 'text-halo-color': 'rgba(255,255,255,.85)', 'text-halo-width': 1.4 },
+      paint: {
+        // white where the label fits on dark land; dark on grey land and on small places, where it covers the sea
+        'text-color': onDark('#FFFFFF', INK),
+        'text-halo-color': onDark(INK, 'rgba(255,255,255,.9)'),
+        'text-halo-width': 1.4,
+      },
     });
     await new Promise((res) => {
       const t = setTimeout(done, 15000);

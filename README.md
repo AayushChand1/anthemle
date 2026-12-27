@@ -1,4 +1,9 @@
-# Anthemle
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/logo-dark.svg">
+    <img src="logo/logo.svg" alt="Anthemle" height="72">
+  </picture>
+</h1>
 
 Hear the world's national anthems on a map, then guess which country they belong to.
 
@@ -27,6 +32,7 @@ To put your own copy online, upload the folder to any static host. On GitHub: **
 | Path | What is in it |
 |---|---|
 | `index.html` | Page structure, icons and dialogs |
+| `logo/` | Logo for light and dark backgrounds, app icons, picture for shared links |
 | `css/style.css` | All styles |
 | `data/countries.js` | One row per country: names, capital, languages, anthem, recording |
 | `data/extras.js` | Anthem facts, national days and lyrics links |
@@ -65,3 +71,7 @@ Fixes, facts and recordings are welcome. Start with [CONTRIBUTING.md](CONTRIBUTI
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The data comes from other projects and keeps their terms (ODbL and CC BY-SA); see [data/LICENSE.md](data/LICENSE.md). Each country card links to its recording and that recording's licence.
+
+## Author
+
+Tool by [Aayush Chand](https://aayush-chand.com.np/).
