@@ -1,0 +1,4 @@
+# One row per country is easier to edit and review
+data/
+index.html
+*.md

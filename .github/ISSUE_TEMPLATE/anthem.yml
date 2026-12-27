@@ -1,0 +1,23 @@
+name: Wrong or missing anthem
+description: Report a wrong recording or fact, or suggest a recording for a country without one
+labels: [data]
+body:
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong or missing?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to a source or recording
+      description: For a recording, link to a page that states its licence, such as a Wikimedia Commons file page.
+    validations:
+      required: true

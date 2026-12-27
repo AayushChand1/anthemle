@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ECEEF1">
+<meta name="description" content="Pick a country on the map and hear its national anthem.">
+<title>Anthemle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2314181C'/%3E%3Cpath d='M10 24V7l14 4.5L10 16' fill='%23E5503C' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4 2.6c-.9.4-1.3 1-1.3 2M12 17v.01"/></symbol>
+  <symbol id="i-shuf" viewBox="0 0 24 24"><path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.4 0 2.5-1.200 3.5-2.800M14 9.800C15 8.200 16 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path class="f" d="M19 6v12l-9-6z"/><path d="M6 6v12"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path class="f" d="M5 6v12l9-6z"/><path d="M18 6v12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8.5 7v10M15.5 7v10"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-8 8"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path class="f" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.200 4.200 0 0 1 0 6M18 6.5a7.800 7.800 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path class="f" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle class="f" cx="12" cy="12" r=".8"/></symbol>
+  <symbol id="i-pass" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10.5" r="3.200"/><path d="M9 17.5h6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h8"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-tour" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="6" r="2"/><path d="M7.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <section class="side" id="side" aria-label="Countries">
+    <div class="top">
+      <div class="brand"><h1>Anthemle</h1><div class="go"><button id="play1"><svg class="i"><use href="#i-game"/></svg><span><i>Guess </i>game</span></button><button id="passb"><svg class="i"><use href="#i-pass"/></svg><span>Passport</span> <b id="passn"></b></button></div><button class="icon" id="help" aria-label="Help and shortcuts" title="Help and shortcuts"><svg class="i"><use href="#i-help"/></svg></button></div>
+      <div class="find">
+        <div class="field"><svg class="i"><use href="#i-search"/></svg>
+          <input id="q" type="search" placeholder="Search countries, anthems" aria-label="Search country, capital or anthem" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="true" aria-controls="list" aria-autocomplete="list">
+          <button class="icon" id="clear" aria-label="Clear search" hidden><svg class="i"><use href="#i-x"/></svg></button></div>
+        <button id="close">Close</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by continent"></div>
+    </div>
+    <div class="mix"><p id="count" role="status"></p><select id="mix" aria-label="Playlist"></select></div>
+    <ul id="list" role="listbox" aria-label="Countries"></ul>
+    <div id="empty" hidden><p></p><button class="btn">Show all countries</button></div>
+  </section>
+
+  <main class="stage" id="stage">
+    <div id="map"></div>
+    <div class="float tools">
+      <div class="seg" role="group" aria-label="Map shape"><button id="globe" aria-pressed="true">Globe</button><button id="flat" aria-pressed="false">Flat map</button></div>
+      <button id="rand" aria-label="Random country" title="Random country"><svg class="i"><use href="#i-shuf"/></svg><span>Random</span></button>
+    </div>
+    <div class="float zoom" role="group" aria-label="Map controls">
+      <button class="icon" id="zin" aria-label="Zoom in" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
+      <button class="icon" id="zout" aria-label="Zoom out" title="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
+      <button class="icon" id="world" aria-label="Show whole world" title="Show whole world"><svg class="i"><use href="#i-world"/></svg></button>
+      <button class="icon" id="fs" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button>
+    </div>
+    <div class="float legend" id="legend"><i></i>No recording yet</div>
+    <div class="float" id="note" role="status"><p>Loading the map…</p><button class="btn" hidden>Try again</button></div>
+    <div class="tip" id="tip" hidden></div>
+    <article class="float card hint" id="card"></article>
+  </main>
+
+  <section class="bar" id="bar" aria-label="Player">
+    <button class="now" id="now" disabled><img id="nflag" alt="" hidden><span><span class="t" id="nt">Nothing playing</span><span class="s" id="ns">Press play for a random anthem</span></span></button>
+    <div class="mid">
+      <div class="keys">
+        <button class="icon" id="prev" aria-label="Previous country" title="Previous country (←)"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button id="play" data-s="play" aria-label="Play a random anthem"><svg class="i p1"><use href="#i-play"/></svg><svg class="i p2"><use href="#i-pause"/></svg><svg class="i p3"><use href="#i-load"/></svg></button>
+        <button class="icon" id="next" aria-label="Next country" title="Next country (→)"><svg class="i"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="line"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Position in anthem" disabled><span id="dur">0:00</span></div>
+    </div>
+    <div class="end">
+      <button class="icon" id="mute" aria-label="Mute" title="Mute (M)"><svg class="i"><use href="#i-vol"/></svg></button>
+      <input id="vol" type="range" min="0" max="1" step=".05" aria-label="Volume">
+      <button id="tour" aria-pressed="false" title="Play one anthem after another"><svg class="i"><use href="#i-tour"/></svg>Tour</button>
+    </div>
+  </section>
+</div>
+<p class="vh" id="live" role="status"></p>
+
+<div id="toast" role="status" hidden></div>
+
+<dialog id="gdlg" aria-labelledby="gh">
+  <header><h2 id="gh">Guess the anthem</h2><button class="icon" id="gx" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <p>Hear an anthem and find its country. You get four guesses, and each miss tells you how far away you are.</p>
+  <div class="pick">
+    <section><h3>Daily challenge</h3><p id="gstreak"></p><button class="btn" id="gdaily"></button></section>
+    <section><h3>Practice</h3><p>Keep going for as long as you like.</p><div class="row"><select id="gwhere" aria-label="Where"><option value="All">Whole world</option><option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Oceania</option></select><select id="glevel" aria-label="Which countries"><option value="known">Well-known countries</option><option value="all">All countries</option></select><button class="btn" id="gprac">Start practice</button></div></section>
+    <section><h3>Classroom quiz</h3><p>Large text and four choices, for a projector or shared screen. Anthems, flags or capitals.</p><button class="btn" id="gclass">Open classroom quiz</button></section>
+  </div>
+</dialog>
+
+<dialog id="pass" aria-labelledby="ph">
+  <header><h2 id="ph">Your passport</h2><button class="icon" id="passx" aria-label="Close passport"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <div id="passbody"></div>
+</dialog>
+
+<dialog id="cls" aria-label="Classroom quiz">
+  <header><div class="row"><select id="ckind" aria-label="Question type"><option value="anthem">Anthems</option><option value="flag">Flags</option><option value="capital">Capitals</option></select><select id="cwhere" aria-label="Where"><option value="All">Whole world</option><option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Oceania</option></select><select id="clevel" aria-label="Which countries"><option value="known">Well-known</option><option value="all">All countries</option></select></div>
+  <div class="row"><button class="icon" id="cfs" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button><button class="icon" id="cx" aria-label="Close classroom quiz" title="Close"><svg class="i"><use href="#i-x"/></svg></button></div></header>
+  <p id="cn"></p><p class="vh" id="live2" role="status"></p>
+  <div class="ask" id="cask"></div><div class="opts" id="copts"></div>
+  <footer><button class="btn" id="cnext"></button></footer>
+</dialog>
+
+<dialog id="dlg" aria-labelledby="dh">
+  <header><h2 id="dh">Help and shortcuts</h2><button class="icon" id="dx" aria-label="Close help"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <p>Choose a country to hear its anthem. Previous and Next follow the list, within the continent you have selected. Tour plays the anthems one after another.</p>
+  <p>Listen for ten seconds to stamp a country in your passport. Your passport, scores and streak are saved in this browser only.</p>
+  <h3>Keyboard</h3>
+  <dl class="sc">
+    <dt><kbd>/</kbd></dt><dd>Search</dd>
+    <dt><kbd>Space</kbd></dt><dd>Play or pause</dd>
+    <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Previous or next country</dd>
+    <dt><kbd>M</kbd></dt><dd>Mute</dd>
+    <dt><kbd>+</kbd><kbd>−</kbd></dt><dd>Zoom the map</dd>
+  </dl>
+  <h3>Sources</h3>
+  <p>Borders and population: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Borders show who controls an area and do not endorse any claim. Country facts: <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">world-countries</a> (ODbL). Flags: <a href="https://flagcdn.com/" target="_blank" rel="noopener">flagcdn</a>.</p>
+  <p>Recordings: <a href="https://github.com/open-assets-hub/national-anthems" target="_blank" rel="noopener">Open Assets Hub</a> and <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>. Each country card links to its recording and licence.</p>
+  <p>Anthem facts, national days and lyrics links: <a href="https://en.wikipedia.org/wiki/National_anthem" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA). Some national days move from year to year.</p>
+</dialog>
+
+<!-- Plain scripts that share one scope: the order matters. -->
+<script src="data/countries.js"></script>
+<script src="data/extras.js"></script>
+<script src="js/util.js"></script>
+<script src="js/countries.js"></script>
+<script src="js/list.js"></script>
+<script src="js/selection.js"></script>
+<script src="js/player.js"></script>
+<script src="js/map.js"></script>
+<script src="js/home.js"></script>
+<script src="js/passport.js"></script>
+<script src="js/game.js"></script>
+<script src="js/classroom.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
