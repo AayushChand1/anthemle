@@ -87,7 +87,7 @@
     <div class="end">
       <button class="icon" id="mute" aria-label="Mute" title="Mute (M)"><svg class="i"><use href="#i-vol"/></svg></button>
       <input id="vol" type="range" min="0" max="1" step=".05" aria-label="Volume">
-      <button id="tour" aria-pressed="false" title="Play one anthem after another"><svg class="i"><use href="#i-tour"/></svg>Tour</button>
+      <button id="tour" aria-pressed="false" title="Play the whole list, one anthem after another"><svg class="i"><use href="#i-tour"/></svg>Play all</button>
     </div>
   </section>
 </div>
@@ -99,9 +99,9 @@
   <header><h2 id="gh">Guess the anthem</h2><button class="icon" id="gx" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></header>
   <p>Hear an anthem and find its country. You get four guesses, and each miss tells you how far away you are.</p>
   <div class="pick">
-    <section><h3>Daily challenge</h3><p id="gstreak"></p><button class="btn" id="gdaily"></button></section>
-    <section><h3>Practice</h3><p>Keep going for as long as you like.</p><div class="row"><select id="gwhere" aria-label="Where"><option value="All">Whole world</option><option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Oceania</option></select><select id="glevel" aria-label="Which countries"><option value="known">Well-known countries</option><option value="all">All countries</option></select><button class="btn" id="gprac">Start practice</button></div></section>
-    <section><h3>Classroom quiz</h3><p>Large text and four choices, for a projector or shared screen. Anthems, flags or capitals.</p><button class="btn" id="gclass">Open classroom quiz</button></section>
+    <section class="main"><h3>Daily challenge</h3><p id="gstreak"></p><button class="btn" id="gdaily"></button></section>
+    <section><h3>Practice</h3><p>Keep going for as long as you like.</p><div class="row"><select id="gwhere" aria-label="Where"><option value="All">Whole world</option><option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Oceania</option></select><select id="glevel" aria-label="Which countries"><option value="known">Well-known countries</option><option value="all">All countries</option></select><button class="btn alt" id="gprac">Start practice</button></div></section>
+    <section><h3>Classroom quiz</h3><p>Large text and four choices, for a projector or shared screen. Anthems, flags, maps or capitals.</p><button class="btn alt" id="gclass">Open classroom quiz</button></section>
   </div>
 </dialog>
 
@@ -111,7 +111,7 @@
 </dialog>
 
 <dialog id="cls" aria-label="Classroom quiz">
-  <header><div class="row"><select id="ckind" aria-label="Question type"><option value="anthem">Anthems</option><option value="flag">Flags</option><option value="capital">Capitals</option></select><select id="cwhere" aria-label="Where"><option value="All">Whole world</option><option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Oceania</option></select><select id="clevel" aria-label="Which countries"><option value="known">Well-known</option><option value="all">All countries</option></select></div>
+  <header><div class="row"><select id="ckind" aria-label="Question type"><option value="anthem">Anthems</option><option value="flag">Flags</option><option value="map">Maps</option><option value="capital">Capitals</option></select><select id="cwhere" aria-label="Where"><option value="All">Whole world</option><option>Africa</option><option>Americas</option><option>Asia</option><option>Europe</option><option>Oceania</option></select><select id="clevel" aria-label="Which countries"><option value="known">Well-known</option><option value="all">All countries</option></select></div>
   <div class="row"><button class="icon" id="cfs" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button><button class="icon" id="cx" aria-label="Close classroom quiz" title="Close"><svg class="i"><use href="#i-x"/></svg></button></div></header>
   <p id="cn"></p><p class="vh" id="live2" role="status"></p>
   <div class="ask" id="cask"></div><div class="opts" id="copts"></div>
@@ -120,7 +120,7 @@
 
 <dialog id="dlg" aria-labelledby="dh">
   <header><h2 id="dh">Help and shortcuts</h2><button class="icon" id="dx" aria-label="Close help"><svg class="i"><use href="#i-x"/></svg></button></header>
-  <p>Choose a country to hear its anthem. Previous and Next follow the list, within the continent you have selected. Tour plays the anthems one after another.</p>
+  <p>Choose a country to hear its anthem. Previous and Next follow the list, within the continent you have selected. Play all goes through the list, one anthem after another.</p>
   <p>Listen for ten seconds to stamp a country in your passport. Your passport, scores and streak are saved in this browser only.</p>
   <h3>Keyboard</h3>
   <dl class="sc">

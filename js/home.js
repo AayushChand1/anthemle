@@ -11,7 +11,8 @@ function home() {
   card.scrollTop = 0;
   card.replaceChildren(
     el('h2', '', 'Hear the world’s anthems'),
-    el('p', 'x', 'Choose a country on the map, or search by name, capital or anthem.'),
+    el('p', 'x', 'Choose a country on the map or in the list. Or test yourself: five mystery anthems a day.'),
+    btn(game.dailyLabel(), () => game.daily()),
   );
   const now = new Date(),
     today = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
@@ -38,10 +39,7 @@ function home() {
         ),
       );
     });
-  card.append(
-    box,
-    btn(game.dailyLabel(), () => game.daily()),
-  );
+  card.append(box);
 }
 function deselect() {
   if (current) {

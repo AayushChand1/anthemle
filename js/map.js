@@ -75,14 +75,87 @@ const view = (() => {
     if (['KAS', 'ATC', 'IOA'].includes(p.ADM0_A3)) return null; // uninhabited or shared-code areas
     return [p.ISO_A2, p.ISO_A2_EH].find((v) => v && /^[A-Z]{2}$/.test(v)) || null;
   };
+  let loading = null;
+  const borders = () =>
+    (loading ??= fetch(GEO)
+      .then((r) => {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      })
+      .catch((e) => {
+        loading = null; // allow another try
+        throw e;
+      }));
+  /* a still picture of one country among its neighbours, without names */
+  async function picture(c) {
+    const { features } = await borders(),
+      W = 960,
+      H = 540,
+      flat = (lat) => {
+        const a = (Math.max(-84, Math.min(84, lat)) * Math.PI) / 180;
+        return (-Math.log(Math.tan(Math.PI / 4 + a / 2)) * 180) / Math.PI; // Mercator, in degrees, down is positive
+      },
+      [[x0, y0], [x1, y1]] = largest(features.find((f) => byKey.get(keyOf(f.properties)) === c).geometry).box,
+      w = x1 - x0,
+      top = flat(y1),
+      h = flat(y0) - top,
+      wide = Math.min(
+        360,
+        Math.max(
+          w < 12 ? Math.max(c.continent === 'Oceania' ? 80 : 36, 5 * w) : Math.max(60, 2.6 * w),
+          (h * 1.5 * W) / H,
+        ),
+      ),
+      k = W / wide,
+      left = (x0 + x1) / 2 - wide / 2,
+      up = top + h / 2 - H / k / 2;
+    const svg = (tag, o) => {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const a in o) n.setAttribute(a, o[a]);
+      return n;
+    };
+    const land = (f, fill) => {
+      let d = '';
+      for (const poly of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
+        for (const turn of [-360, 0, 360]) {
+          const rings = poly.map((ring) => ring.map(([x, y]) => [(x + turn - left) * k, (flat(y) - up) * k]));
+          const xs = rings[0].map((p) => p[0]),
+            ys = rings[0].map((p) => p[1]);
+          if (Math.max(...xs) < 0 || Math.min(...xs) > W || Math.max(...ys) < 0 || Math.min(...ys) > H)
+            continue;
+          for (const ring of rings) {
+            let last = null;
+            ring.forEach((p, i) => {
+              if (last && i < ring.length - 1 && Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.7) return;
+              d += (last ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+              last = p;
+            });
+            d += 'Z';
+          }
+        }
+      return d && svg('path', { d, fill });
+    };
+    const box = svg('svg', {
+        viewBox: `0 0 ${W} ${H}`,
+        role: 'img',
+        'aria-label': 'Map with one country in red',
+      }),
+      mine = [];
+    box.classList.add('sketch');
+    for (const f of features) {
+      const its = byKey.get(keyOf(f.properties)) === c,
+        p = land(f, its ? '#D2351E' : TINT[(f.properties.MAPCOLOR7 - 1) % 7]);
+      if (p) its ? mine.push(p) : box.append(p);
+    }
+    box.append(...mine);
+    if (Math.max(w, h) * k < 46) box.append(svg('circle', { cx: W / 2, cy: H / 2, r: 38 })); // ring around small countries
+    return box;
+  }
   async function boot() {
     say('Loading the map…');
     try {
       const lib = window.maplibregl ? null : script(LIB);
-      const geo = await fetch(GEO).then((r) => {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      });
+      const geo = await borders();
       await lib;
       await build(geo);
     } catch (e) {
@@ -144,6 +217,7 @@ const view = (() => {
       },
     });
     map.touchZoomRotate.disableRotation();
+    makeRoom();
     await new Promise((res, rej) => {
       map.once('load', res);
       setTimeout(() => rej(new Error('map timeout')), 20000);
@@ -333,6 +407,14 @@ const view = (() => {
     spin = false;
     map.flyTo({ duration: 1300, bearing: 0, pitch: 0, ...o });
   };
+  // on small screens the card covers the bottom of the map: centre everything in the space above it
+  const COVER = { top: 40, bottom: 170 };
+  const makeRoom = () =>
+    map &&
+    map.setPadding(
+      small.matches ? { ...COVER, left: 0, right: 0 } : { top: 0, bottom: 0, left: 0, right: 0 },
+    );
+  small.addEventListener('change', makeRoom);
   function go(c) {
     const s = ok && shapes.get(c.key);
     if (!s) return;
@@ -344,9 +426,14 @@ const view = (() => {
       card = $('card');
     const padding = wide
       ? { top: 70, bottom: 40, left: 70, right: w > 560 ? card.offsetWidth + 40 : 40 }
-      : { top: 60, bottom: Math.min(card.offsetHeight + 24, h * 0.5), left: 30, right: 62 };
-    const cam = map.cameraForBounds(s.box, { padding, maxZoom: 5 });
-    if (cam) fly({ center: cam.center, zoom: Math.max(cam.zoom - 0.2, homeZoom()) });
+      : {
+          top: 60 - COVER.top,
+          bottom: Math.max(Math.min(card.offsetHeight + 24, h * 0.5) - COVER.bottom, 0),
+          left: 30,
+          right: 62,
+        };
+    const cam = map.cameraForBounds(s.box, { padding, maxZoom: 4.6 });
+    if (cam) fly({ center: cam.center, zoom: Math.max(cam.zoom - (wide ? 1 : 0.7), homeZoom()) });
     else fly({ center: s.at, zoom: 4 });
   }
   function region(name) {
@@ -384,6 +471,7 @@ const view = (() => {
   $('zout').onclick = () => zoom(-1);
   return {
     start: boot,
+    picture,
     mark,
     miss,
     at,

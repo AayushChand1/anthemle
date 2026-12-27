@@ -125,7 +125,10 @@ const game = (() => {
   }
   function deal() {
     if (!g.queue.length) {
-      g.queue = shuffle(g.pool);
+      const fresh = all.filter(
+        (c) => guessable(c) && (g.where === 'All' || c.continent === g.where) && !g.set.includes(c),
+      );
+      g.queue = shuffle(!g.set.length ? g.pool : fresh.length ? fresh : g.pool);
       if (g.queue.length > 1 && g.queue[0] === g.set[g.i - 1]) g.queue.push(g.queue.shift());
     }
     g.set[g.i] = g.queue.shift();

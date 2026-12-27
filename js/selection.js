@@ -30,41 +30,23 @@ function showCard(c) {
   x.innerHTML = '<svg class="i"><use href="#i-x"/></svg>';
   x.onclick = () => (card.hidden = true);
   card.append(x);
+  const head = el('header'),
+    names = el('div');
   if (c.iso2) {
     const f = el('img', 'big');
     f.alt = 'Flag of ' + c.name;
     f.src = flagURL(c, 320);
     f.onerror = () => f.remove();
-    card.append(f);
+    head.append(f);
   }
-  card.append(el('h2', '', c.name));
-  if (c.official !== c.name) card.append(el('p', 'off', c.official));
-  const dl = el('dl');
-  const row = (k, v, cls) => {
-    if (v) {
-      const d = el('div', cls);
-      d.append(el('dt', '', k), el('dd', '', v));
-      dl.append(d);
-    }
-  };
-  row('Capital', c.capital);
-  row('Region', c.sub || c.continent);
-  row(c.lang.includes(',') ? 'Languages' : 'Language', c.lang, c.lang.includes(',') ? 'x w' : 'x');
-  row(
-    'Population',
-    c.pop
-      ? new Intl.NumberFormat('en', {
-          notation: 'compact',
-          compactDisplay: 'long',
-          maximumSignificantDigits: 3,
-        }).format(c.pop) + ` (${c.popYear})`
-      : '',
-    'x',
-  );
-  if (c.iso2) row('Codes', c.iso2 + ', ' + c.iso3, 'x');
-  row('Anthem', c.anthem, 'w');
-  if (c.day) row('National day', dayText(c.day) + ', ' + c.dayName, 'w x');
-  card.append(dl);
+  names.append(el('h2', '', c.name));
+  if (c.official !== c.name) names.append(el('p', 'off', c.official));
+  head.append(names);
+
+  // the anthem comes first, the country facts after it
+  const song = el('section', 'song');
+  song.append(el('p', 'k', 'National anthem'), el('h3', '', c.anthem || 'Title not listed'));
+  if (c.story) song.append(el('p', '', c.story));
   const acts = el('div', 'acts'),
     sh = btn(
       '',
@@ -72,7 +54,6 @@ function showCard(c) {
       '',
     );
   sh.append(icon('i-share'), 'Share');
-  acts.append(sh);
   if (c.wiki) {
     const a = el('a');
     a.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(c.wiki.replace(/ /g, '_'));
@@ -82,8 +63,28 @@ function showCard(c) {
     a.append(icon('i-text'), c.lyrics ? 'Lyrics' : 'About');
     acts.append(a);
   }
-  card.append(acts);
-  if (c.story) card.append(el('p', 'story', c.story));
+  acts.append(sh);
+  song.append(acts);
+
+  const dl = el('dl');
+  const row = (k, v) => {
+    if (v) dl.append(add(el('div'), el('dt', '', k), el('dd', '', v)));
+  };
+  row('Capital', c.capital);
+  row('Region', c.sub || c.continent);
+  row(c.lang.includes(',') ? 'Languages' : 'Language', c.lang);
+  row(
+    'Population',
+    c.pop
+      ? new Intl.NumberFormat('en', {
+          notation: 'compact',
+          compactDisplay: 'long',
+          maximumSignificantDigits: 3,
+        }).format(c.pop) + ` (${c.popYear})`
+      : '',
+  );
+  if (c.day) row('National day', dayText(c.day) + ', ' + c.dayName);
+  card.append(head, song, dl);
   const p = el('p', 'credit');
   if (c.src) {
     const a = el('a', '', 'Recording');
@@ -94,7 +95,10 @@ function showCard(c) {
   } else p.textContent = 'No openly licensed recording has been found for this one yet.';
   card.append(p);
 }
-const playable = () => inContinent().filter((c) => c.src);
+const playable = () => {
+  const l = inContinent().filter((c) => c.src);
+  return l.length ? l : all.filter((c) => c.src);
+};
 function step(d) {
   if (game.on) return;
   const l = playable();

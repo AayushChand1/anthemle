@@ -218,8 +218,9 @@ h1 {
   color: var(--ink);
 }
 .chips button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--soft2);
+  color: var(--ink);
+  font-weight: 600;
 }
 #count {
   margin: 0;
@@ -403,8 +404,8 @@ h1 {
   color: var(--ink);
 }
 .seg button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--soft2);
+  color: var(--ink);
 }
 #rand {
   display: flex;
@@ -487,14 +488,14 @@ h1 {
 .card {
   top: 14px;
   right: 14px;
-  width: 308px;
+  width: 320px;
   max-height: calc(100% - 28px);
   overflow-y: auto;
-  padding: 10px 10px 18px;
+  padding: 18px 10px;
   border-radius: 18px;
   scrollbar-width: thin;
 }
-.card > :not(.big, #hide) {
+.card > :not(#hide) {
   margin-left: 10px;
   margin-right: 10px;
 }
@@ -511,53 +512,78 @@ h1 {
 .card #hide:hover {
   background: var(--soft2);
 }
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 34px;
+}
 .card .big {
-  display: block;
-  width: 100%;
-  height: 136px;
-  padding: 22px 48px;
+  width: 72px;
+  height: 50px;
   object-fit: contain;
-  background: var(--soft);
-  border-radius: 12px;
-  margin-bottom: 16px;
+  flex: none;
 }
 .card h2 {
   margin-top: 0;
   margin-bottom: 0;
-  font-size: 25px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .card .off {
-  margin-top: 4px;
+  margin-top: 3px;
   margin-bottom: 0;
   color: var(--ink2);
   font-size: 14px;
 }
-.card dl {
-  margin-top: 18px;
-  margin-bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 16px;
+.song {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--soft);
 }
-.card dl .w {
-  grid-column: 1/-1;
+.song p {
+  margin: 6px 0 0;
+  line-height: 1.45;
 }
-.card dt {
+.song .k {
+  margin: 0;
   font-size: 13px;
   color: var(--ink2);
 }
-.card dd {
+.song h3 {
   margin: 1px 0 0;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.card dl {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+.card dl div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.card dl div:last-child {
+  border: 0;
+}
+.card dt {
+  color: var(--ink2);
+}
+.card dd {
+  margin: 0;
   font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.3;
 }
 .credit {
-  margin-top: 16px;
+  margin-top: 14px;
   margin-bottom: 0;
   font-size: 13px;
   color: var(--ink2);
@@ -865,11 +891,15 @@ kbd {
     width: 264px;
   }
   .card .big {
-    height: 104px;
-    padding: 16px 48px;
+    width: 54px;
+    height: 38px;
   }
   .card h2 {
-    font-size: 22px;
+    font-size: 19px;
+  }
+  .card dl div {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 8px;
   }
   #vol {
     max-width: 72px;
@@ -958,7 +988,7 @@ kbd {
     max-height: 48%;
     padding: 14px 16px;
   }
-  .card > :not(.big, #hide) {
+  .card > :not(#hide) {
     margin-left: 0;
     margin-right: 0;
   }
@@ -970,34 +1000,25 @@ kbd {
     background: none;
   }
   .card .big {
-    float: left;
-    width: 60px;
-    height: 44px;
-    padding: 0;
-    background: none;
-    border-radius: 0;
-    margin: 1px 14px 8px 0;
+    width: 54px;
+    height: 38px;
   }
   .card h2,
   .card.hint h2 {
     font-size: 19px;
   }
-  .card:not(.hint) h2,
-  .card .off {
-    padding-right: 40px;
-  }
   .card .off {
     font-size: 13px;
-    margin-top: 2px;
   }
-  .card dl {
-    clear: both;
-    margin-top: 0;
-    padding-top: 6px;
-    gap: 8px 14px;
+  .song {
+    margin-top: 10px;
+    padding: 10px 12px 12px;
   }
-  .card dl .x {
-    display: none;
+  .song h3 {
+    font-size: 16px;
+  }
+  .song .acts {
+    margin-top: 10px;
   }
   .credit {
     margin-top: 10px;
@@ -1047,10 +1068,6 @@ kbd {
   }
 }
 @media (max-height: 640px) and (min-width: 901px) {
-  .card .big {
-    height: 84px;
-    padding: 12px 48px;
-  }
   .top {
     gap: 10px;
     padding-top: 14px;
@@ -1173,13 +1190,8 @@ select:hover {
 .row .btn {
   flex: auto;
 }
-.card .story {
-  margin-top: 14px;
-  margin-bottom: 0;
-  line-height: 1.45;
-}
 .card .acts {
-  margin-top: 16px;
+  margin-top: 14px;
   display: flex;
   gap: 8px;
 }
@@ -1192,7 +1204,7 @@ select:hover {
   min-height: 42px;
   padding: 0 12px;
   border-radius: var(--r2);
-  background: var(--soft);
+  background: var(--panel);
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
@@ -1444,8 +1456,15 @@ select:hover {
 .pick p {
   margin: 3px 0 14px;
 }
-.pick select {
+.pick select,
+.pick .btn.alt {
   background-color: var(--panel);
+}
+.pick .btn.alt:hover {
+  background-color: var(--soft2);
+}
+.pick .btn {
+  width: 100%;
 }
 .pick .row {
   align-items: center;
@@ -1556,21 +1575,24 @@ select:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(14px, 3vh, 32px);
+  gap: clamp(10px, 2.2vh, 28px);
   text-align: center;
   overflow: auto;
   padding: 8px;
 }
 .ask h2 {
-  font-size: clamp(26px, 5vw, 64px);
+  font-size: clamp(24px, min(5vw, 6vh), 64px);
   line-height: 1.1;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .ask img {
-  width: min(56vw, 460px);
-  height: min(30vh, 300px);
+  /* pictures give way first when space is short */
+  flex: 0 1 min(30vh, 300px);
+  min-height: 70px;
+  max-width: min(70vw, 460px);
   object-fit: contain;
+  filter: drop-shadow(0 0 1px rgba(20, 24, 28, 0.55)); /* keeps white flags visible */
 }
 .ask p {
   margin: 0;
@@ -1589,6 +1611,35 @@ select:hover {
 .ask .big1 svg {
   width: 44%;
   height: 44%;
+}
+.ask .big1.mini {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+.ask .quiet {
+  color: var(--ink2);
+  font-size: 15px;
+}
+.ask .sketch {
+  flex: 0 1 min(480px, 50vw);
+  min-height: 110px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #cfe2ed;
+}
+.sketch path {
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.sketch circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
 }
 .opts {
   display: grid;
@@ -1683,11 +1734,11 @@ select:hover {
     display: none;
   }
   .card.hint .day {
-    margin-top: 8px;
+    margin-top: 12px;
   }
   .card.hint .btn {
     width: 100%;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .card.game {
     max-height: 62%;
@@ -1706,9 +1757,6 @@ select:hover {
   .tries li {
     padding: 5px 10px;
   }
-  .card .story {
-    margin-top: 10px;
-  }
   .parts {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -1724,5 +1772,13 @@ select:hover {
   #cls footer .btn {
     min-width: 0;
     flex: 1;
+  }
+}
+@media (max-width: 600px) {
+  /* pinch and double tap already zoom, so leave the room to the map */
+  #zin,
+  #zout,
+  #fs {
+    display: none;
   }
 }

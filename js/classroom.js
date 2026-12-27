@@ -5,13 +5,21 @@ const classroom = (() => {
     ask = $('cask'),
     opts = $('copts'),
     nextB = $('cnext');
+  const LENGTH = 10,
+    asked = new Map(); // how often each country was the answer in each kind of quiz
   let queue = [],
     pool = [],
+    seen = new Map(), // countries already used in this round, as an answer (2) or a choice (1)
     now = null,
     kind = 'anthem',
     open = false,
     over = false,
-    n = 0;
+    ended = false,
+    n = 0,
+    total = 0,
+    missed = [];
+  const alike = (a, b) => same(a, b) || (a.key + b.key).match(/^(TDRO|ROTD)$/); // same tune, or Chad and Romania's flags
+  const times = (c) => asked.get(kind + c.key) || 0;
   const capitalOK = (c) => c.capital && !(' ' + fold(c.capital) + ' ').includes(' ' + c.nameF + ' ');
   function fill() {
     kind = $('ckind').value;
@@ -22,22 +30,35 @@ const classroom = (() => {
         c.iso2 &&
         c.pop > 3e5 &&
         (where === 'All' || c.continent === where) &&
-        (kind === 'flag' || (kind === 'anthem' ? guessable(c) : capitalOK(c))),
+        (kind === 'anthem' ? guessable(c) : kind !== 'capital' || capitalOK(c)),
     );
-    const first = known ? pool.filter((c) => WELL.includes(c.key)) : pool;
-    queue = shuffle(first);
+    // countries not asked yet come first, and among those the well-known ones if chosen
+    const rank = (c) => times(c) * 2 + (known && !WELL.includes(c.key) ? 1 : 0);
+    queue = [];
+    for (const c of shuffle(pool).sort((a, b) => rank(a) - rank(b)))
+      if (queue.length < LENGTH && !queue.some((x) => alike(x, c))) queue.push(c);
+    total = queue.length;
+    seen = new Map();
+    missed = [];
     n = 0;
     ask2();
   }
-  function ask2() {
-    if (!queue.length)
-      queue = shuffle($('clevel').value === 'known' ? pool.filter((c) => WELL.includes(c.key)) : pool);
-    now = queue.shift();
-    over = false;
-    n++;
-    const near = shuffle(pool.filter((c) => !same(c, now)))
-      .sort((a, b) => (b.continent === now.continent) - (a.continent === now.continent))
+  /* wrong choices: new to this round if possible, never the answer to a coming question if avoidable, then neighbours */
+  function choices() {
+    const cost = (c) =>
+      (queue.includes(c) ? 3 : seen.get(c) || 0) * 2 + (c.continent === now.continent ? 0 : 1);
+    return shuffle(pool.filter((c) => !alike(c, now)))
+      .sort((a, b) => cost(a) - cost(b))
       .slice(0, 3);
+  }
+  function ask2() {
+    now = queue.shift();
+    over = ended = false;
+    n++;
+    asked.set(kind + now.key, times(now) + 1);
+    const near = choices();
+    near.forEach((c) => seen.set(c, Math.max(1, seen.get(c) || 0)));
+    seen.set(now, 2);
     ask.replaceChildren();
     player.clear();
     if (kind === 'anthem') {
@@ -51,6 +72,18 @@ const classroom = (() => {
           el('p', '', 'The flag could not load. Check your connection, or move on to the next question.'),
         );
       ask.append(el('h2', '', 'Whose flag is this?'), f);
+      listen();
+    } else if (kind === 'map') {
+      const c = now,
+        spot = el('p', 'sketch', 'Loading the map…');
+      ask.append(el('h2', '', 'Which country is red?'), spot);
+      view.picture(c).then(
+        (svg) => spot.replaceWith(svg),
+        () =>
+          (spot.textContent =
+            'The map could not load. Check your connection, or move on to the next question.'),
+      );
+      listen();
     } else
       ask.append(
         el(
@@ -67,10 +100,17 @@ const classroom = (() => {
       }),
     );
     nextB.textContent = 'Show answer';
-    $('cn').textContent = `Question ${n}`;
+    $('cn').textContent = `Question ${n} of ${total}`;
   }
-  const playButton = () => {
-    const b = btn('', () => player.toggle(), 'big1');
+  /* flags and maps: the country's anthem plays along */
+  const plays = () => (kind === 'flag' || kind === 'map') && guessable(now);
+  function listen() {
+    if (!plays()) return void ask.append(el('p', 'quiet', 'No anthem recording for this one.'));
+    ask.append(playButton(' mini'));
+    player.load(now, { secret: true });
+  }
+  const playButton = (size = '') => {
+    const b = btn('', () => player.toggle(), 'big1' + size);
     b.dataset.mirror = '1';
     b.append(icon('i-play'));
     return b;
@@ -78,15 +118,18 @@ const classroom = (() => {
   function show(b) {
     if (over) return;
     over = true;
+    if (!b || b.c !== now) missed.push(now);
     [...opts.children].forEach((x) => {
       x.disabled = true;
       if (x.c === now) x.className = 'yes';
       else if (x === b) x.className = 'no';
     });
-    ask.replaceChildren(flagImg(now, 640), el('h2', '', now.name));
+    const pic = kind === 'map' && ask.querySelector('.sketch');
+    ask.replaceChildren(pic || flagImg(now, 640), el('h2', '', now.name));
     if (now.story && now.src) ask.append(el('p', '', now.story));
     else if (now.capital) ask.append(el('p', '', `Capital: ${now.capital}`));
-    if (kind === 'anthem') {
+    if (kind === 'anthem' || plays()) {
+      ask.append(playButton(' mini'));
       player.reveal();
     } else if (now.src) {
       const c = now,
@@ -102,10 +145,27 @@ const classroom = (() => {
     }
     $('live2').textContent =
       (b ? (b.c === now ? 'Correct. ' : 'Not right. ') : '') + `The answer is ${now.name}`;
-    nextB.textContent = 'Next question';
+    nextB.textContent = queue.length ? 'Next question' : 'See your score';
     nextB.focus({ preventScroll: true });
   }
-  nextB.onclick = () => (over ? ask2() : show());
+  function finish() {
+    ended = true;
+    player.clear();
+    const right = total - missed.length;
+    ask.replaceChildren(
+      el('h2', '', `${right} of ${total} right`),
+      el(
+        'p',
+        '',
+        missed.length ? `To remember: ${missed.map((c) => c.name).join(', ')}.` : 'A perfect round.',
+      ),
+    );
+    opts.replaceChildren();
+    $('cn').textContent = 'Round finished';
+    $('live2').textContent = `${right} of ${total} right`;
+    nextB.textContent = 'Play again';
+  }
+  nextB.onclick = () => (ended ? fill() : !over ? show() : queue.length ? ask2() : finish());
   function start() {
     $('gdlg').close();
     if (game.on) game.quit(true);

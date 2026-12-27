@@ -6,7 +6,7 @@ Hear the world's national anthems on a map, then guess which country they belong
 
 - **Map and list:** choose any of 239 countries and territories on a globe or flat map. 193 have a recording.
 - **Daily challenge:** five mystery anthems, the same for everyone each day, with four guesses each.
-- **Practice and classroom quiz:** endless rounds by continent, or anthems, flags and capitals in large text for a projector.
+- **Practice and classroom quiz:** rounds by continent, or ten questions on anthems, flags, maps or capitals in large text for a projector.
 - **Passport:** ten seconds of listening stamps a country.
 - **Playlists, national days, anthem facts and links to lyrics.**
 
@@ -35,7 +35,7 @@ To put your own copy online, upload the folder to any static host. On GitHub: **
 | `js/list.js` | Country list, search, continent filter, playlists |
 | `js/selection.js` | Selecting a country, the country card, previous, next, random |
 | `js/player.js` | Audio player |
-| `js/map.js` | Globe and flat map |
+| `js/map.js` | Globe, flat map and the pictures in the map quiz |
 | `js/home.js` | Opening card and national days |
 | `js/passport.js` | Passport |
 | `js/game.js` | Daily challenge and practice |

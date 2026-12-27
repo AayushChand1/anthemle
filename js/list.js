@@ -14,7 +14,7 @@ const keys = (s) => s.split(' ').map((k) => byKey.get(k)),
       .sort((a, b) => d * (a.secs - b.secs))
       .slice(0, 20);
 const MIX = {
-  all: ['All countries', () => all],
+  all: ['All anthems', () => all.filter((c) => c.src)],
   unheard: ['Not heard yet', () => all.filter((c) => c.src && !passport.has(c))],
   cup: [
     'World Cup 2026',
@@ -28,10 +28,10 @@ const MIX = {
   tunes: ['Shared tunes', () => keys('GB LI EE FI GR CY TZ ZM ZA')],
   leaders: ['Words by a leader', () => keys('BF CF CO LR MH SN')],
   new: ['New since 2000', () => keys('XK KZ MR ME MZ NP NE RU RW RS SO GE')],
+  none: ['No recording yet', () => all.filter((c) => !c.src)],
 };
 let mix = 'all';
-const inContinent = () => {
-  const l = MIX[mix][1]();
+const inContinent = (l = MIX[mix][1]()) => {
   return continent === 'All' ? l : l.filter((c) => c.continent === continent);
 };
 all.forEach((c, i) => {
@@ -71,7 +71,7 @@ function score(c, t) {
 }
 function refresh() {
   const t = fold(q.value).replace(/^st (?=.)/, 'saint '),
-    pool = inContinent();
+    pool = t && mix === 'all' ? inContinent(all) : inContinent(); // search also finds places without a recording
   $('clear').hidden = !q.value;
   shown = t
     ? pool
@@ -87,9 +87,11 @@ function refresh() {
   const n = shown.filter((c) => c.src).length;
   $('count').textContent = t
     ? `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}`
-    : n === shown.length
-      ? `${n} ${n === 1 ? 'anthem' : 'anthems'}`
-      : `${shown.length} places, ${n} anthems`;
+    : !n
+      ? `${shown.length} places`
+      : n === shown.length
+        ? `${n} ${n === 1 ? 'anthem' : 'anthems'}`
+        : `${shown.length} places, ${n} anthems`;
   list.hidden = !shown.length;
   $('empty').hidden = !!shown.length;
   $('count').hidden = !shown.length;
